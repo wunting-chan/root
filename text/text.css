@@ -3,12 +3,14 @@
    no decorative gradients. Core reading needs no JavaScript. */
 
 :root {
-  --bg: #fafafa;
-  --fg: #111;
-  --muted: #555;
-  --rule: #d9d9d9;
-  --link: #0b3ad6;
-  --visited: #6a1fb0;
+  color-scheme: dark;
+  --bg: #151515;
+  --surface: #202020;
+  --fg: #e8e8e8;
+  --muted: #ababab;
+  --rule: #414141;
+  --link: #a7c4ff;
+  --visited: #cfb0eb;
   --maxw: 72ch;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace, "PingFang HK", "PingFang TC",
@@ -17,7 +19,7 @@
 
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 
 body {
   margin: 0;
@@ -132,7 +134,7 @@ hr {
   height: auto;
   object-fit: contain;
   border: 1px solid var(--rule);
-  background: #fff;
+  background: var(--surface);
 }
 .entry .body { flex: 1 1 auto; min-width: 0; }
 .entry .title { font-size: 1.05rem; margin: 0 0 0.25rem; }
@@ -162,7 +164,7 @@ figure img {
   height: auto;
   object-fit: contain;
   border: 1px solid var(--rule);
-  background: #fff;
+  background: var(--surface);
 }
 figure.portrait img { max-height: 85vh; width: auto; }
 figcaption {
@@ -239,7 +241,7 @@ html.no-images figure { margin: 0.75rem 0; }
 /* ---- copyable blocks ---- */
 .copyblock {
   border: 1px solid var(--rule);
-  background: #fff;
+  background: var(--surface);
   padding: 0.9rem 1rem;
   margin: 0.5rem 0 1.25rem;
 }

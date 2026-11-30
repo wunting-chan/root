@@ -4,7 +4,7 @@
 // site stay in sync. This module only holds (a) small per-project overrides that
 // the 3D data does not carry (stable slug, year, medium, status, chosen cover)
 // and (b) the hand-written copy for the non-project pages (about, research,
-// translations, press, contact), using only publicly verifiable facts.
+// translations, contact), using only publicly verifiable facts.
 //
 // Anything that is not yet publicly confirmed is intentionally OMITTED from the
 // generated HTML and listed in MISSING (surfaced to the maintainer only, never
@@ -33,7 +33,6 @@ export const NAV = [
   { label: 'Translations', href: '/arts/text/translations/' },
   { label: 'Acting', href: '/arts/text/acting/' },
   { label: 'About', href: '/arts/text/about/' },
-  { label: 'Press', href: '/arts/text/press/' },
   { label: 'Contact', href: '/arts/text/contact/' },
 ];
 
@@ -240,19 +239,6 @@ export const TRANSLATIONS = {
   ],
 };
 
-export const PRESS = {
-  intro:
-    'Press materials. Bios may be selected and copied directly. Please credit photographers where noted.',
-  interviewTopics: [
-    'Cantonese dialogue choices in translation and performance',
-    'Translation decisions across English, Traditional, and Simplified Chinese',
-    'Body-to-image performance and the limits of digital augmentation',
-    'Video adaptation and uncertainty in machine-learning systems',
-  ],
-  // Three projects for press use (cover + short description + date + role).
-  selected: ['InFlux', 'Evading Online Keyword Censorship', 'Temporary Autonomous Zone Traditional Chinese Translation'],
-};
-
 export const CONTACT = {
   intro: 'Public contact and verified profiles.',
   profiles: [{ label: 'GitHub', url: 'https://github.com/wunting-chan' }],
@@ -262,13 +248,13 @@ export const CONTACT = {
 // maintainer in the build log and handoff only — never rendered publicly.
 export const MISSING = [
   'Final short (60-word) and 150-word biographies, and approved intro wording.',
-  'Chosen public contact email (no address found in repo) — blocks Contact/Press email and mailto.',
+  'Chosen public contact email (no address found in repo) — blocks Contact email and mailto.',
   'Approved personal pronouns, and any Chinese name / Chinese bios if desired.',
   'Acting: approved Superfakes credit wording, character spelling, platform, date, stills/clip access, role description (none published here).',
   'Portraits (headshot + editorial + working) with photographer and usage credits.',
   'Research citations/authorship/venues for: personalized immersive design paper (online Oct 2025, April 2026 issue), Gaussian-process histopathology paper, video test-time adaptation work, 3D captioning experiments, AdaSteer (status). These were omitted to avoid fabricated citations.',
   'Original author name(s) for the Lulu & Nana open letter (credit the source author, not the translator).',
-  'Confirm prior education/experience (e.g., undergraduate institution) for About/Press.',
+  'Confirm prior education/experience (e.g., undergraduate institution) for About.',
   'Confirm current exhibition/completion status for art projects; confirm years where unset.',
   'Photographer/crop/collaboration credits for project covers and gallery images.',
   'CV: confirm "updated" date and fix the institution-name error noted in the CV file (use NYU Courant Institute of Mathematical Sciences).',

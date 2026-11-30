@@ -19,7 +19,7 @@ import https from 'node:https';
 import { projects } from '../arts/js/projectData.js';
 import {
   SITE, NAV, PROJECT_SLUGS, CHILD_SLUGS, PROJECT_META, HOME_ORDER,
-  ABOUT, RESEARCH, TRANSLATIONS, PRESS, CONTACT, MISSING,
+  ABOUT, RESEARCH, TRANSLATIONS, CONTACT, MISSING,
 } from './text-content.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -562,43 +562,6 @@ function buildActing() {
   }));
 }
 
-function buildPress() {
-  const selected = PRESS.selected.map((t) => bySlug[t]).filter(Boolean);
-  const selHtml = selected
-    .map((p) => {
-      const cover = p.cover
-        ? `${figureHtml({ ...p.cover }, { eager: false })}`
-        : '';
-      const meta = metaLine(p.meta);
-      return `<h3>${esc(p.display)}</h3>${meta ? `<p class="meta muted">${meta}</p>` : ''}${p.summary ? `<p>${esc(p.summary)}</p>` : ''}${cover}<p><a href="${p.url}">Project page</a></p>`;
-    })
-    .join('\n<hr>\n');
-
-  const body = `
-<h1>Press</h1>
-<p class="lede">${esc(PRESS.intro)}</p>
-
-<h2>Short bio</h2>
-<div class="copyblock"><p>${esc(ABOUT.shortBio)}</p></div>
-
-<h2>CV</h2>
-<ul class="links"><li><a class="pdf" href="${escAttrUrl(SITE.cvUrl)}" target="_blank" rel="noopener">Download CV</a> <span class="muted">(updated ${esc(SITE.cvUpdated)})</span></li></ul>
-
-<h2>Selected projects</h2>
-${selHtml}
-
-<h2>Interview topics</h2>
-<ul class="links">${PRESS.interviewTopics.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-`;
-  writePage('press', layout({
-    title: 'Press',
-    desc: 'Press materials for Wun Ting Chan: bios, CV, selected projects, and interview topics.',
-    path: '/arts/text/press/',
-    bodyHtml: body,
-    ogImage: selected[0]?.cover?.src,
-  }));
-}
-
 function buildContact() {
   const profiles = CONTACT.profiles
     .map((p) => `<li><a class="ext" href="${escAttrUrl(p.url)}" target="_blank" rel="noopener">${esc(p.label)}</a></li>`)
@@ -624,7 +587,7 @@ function buildContact() {
 function collectRoutes() {
   const routes = new Set([
     '/arts/text/', '/arts/text/work/', '/arts/text/about/', '/arts/text/research/',
-    '/arts/text/translations/', '/arts/text/acting/', '/arts/text/press/', '/arts/text/contact/',
+    '/arts/text/translations/', '/arts/text/acting/', '/arts/text/contact/',
   ]);
   for (const p of model) {
     routes.add(p.url);
@@ -711,8 +674,8 @@ async function main() {
   buildResearch();
   buildTranslations();
   buildActing();
-  buildPress();
   buildContact();
+  writePage('press', "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Page moved</title><link rel=\"canonical\" href=\"https://ting.directory/arts/text/about/\"><meta http-equiv=\"refresh\" content=\"0;url=/arts/text/about/\"><style>:root{color-scheme:dark;background:#151515;color:#e8e8e8;font-family:system-ui,sans-serif}a{color:#a7c4ff}</style></head><body><p>Continue to <a href=\"/arts/text/about/\">About</a>.</p></body></html>\n");
   buildSitemap();
   buildRobots();
 
