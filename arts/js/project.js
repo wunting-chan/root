@@ -233,6 +233,9 @@ const CENTER = new THREE.Vector3(4.0, isMobileDevice ? 0.6 : 0.0, -0.5);
 const RADIUS = isMobileDevice ? 1.8 : 2.0;
 const MAX_W = isMobileDevice ? 1.6 : 1.9;
 const MAX_H = isMobileDevice ? 1.6 : 1.9;
+// On phones, aim the camera this far above the carousel so it sits lower on
+// the screen, below the middle, instead of over the start of the text.
+const LOOK_Y_OFFSET = isMobileDevice ? 0.9 : 0.0;
 
 /* ── enlarged gallery constants ── */
 
@@ -295,7 +298,7 @@ if (isMobileDevice && media.length > 0) {
   }
 }
 
-camera.lookAt(CENTER.x, CENTER.y, CENTER.z);
+camera.lookAt(CENTER.x, CENTER.y + LOOK_Y_OFFSET, CENTER.z);
 
 /* ── interaction state ── */
 
@@ -664,7 +667,7 @@ function animate() {
     camera.position.x += (0 - camera.position.x) * LERP;
     camera.position.y += (0 - camera.position.y) * LERP;
     camera.position.z += (targetCamZ - camera.position.z) * LERP;
-    camera.lookAt(CENTER.x, CENTER.y, CENTER.z);
+    camera.lookAt(CENTER.x, CENTER.y + LOOK_Y_OFFSET, CENTER.z);
   }
 
   renderer.render(scene, camera);
