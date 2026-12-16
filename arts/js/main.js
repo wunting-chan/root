@@ -343,6 +343,46 @@ async function init() {
     });
   }
 
+  // On touch screens the CV and text-version links sit behind a menu button
+  // (#menu-toggle is hidden on desktop, where the links show in a row).
+  const menuToggle = document.getElementById('menu-toggle');
+  const setMenuOpen = (open) => {
+    labUI.classList.toggle('menu-open', open);
+    menuToggle.setAttribute('aria-expanded', String(open));
+  };
+  menuToggle.addEventListener('click', () => {
+    setMenuOpen(!labUI.classList.contains('menu-open'));
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (labUI.classList.contains('menu-open') && !labUI.contains(e.target)) setMenuOpen(false);
+  });
+
+  // First-visit guide, shown after Enter (not when returning from a project).
+  // Device-specific instructions, plus a link to the text version. Closes on
+  // the X, Esc, or a click/tap anywhere outside the card.
+  const labIntro = document.getElementById('lab-intro');
+  const closeIntro = () => {
+    if (labIntro.classList.contains('hidden')) return;
+    labIntro.classList.add('hidden');
+    controls.enabled = true;
+    window.removeEventListener('keydown', onIntroKey, true);
+  };
+  const onIntroKey = (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeIntro(); }
+  };
+  const openIntro = () => {
+    labIntro.classList.add(isMobile ? 'is-mobile' : 'is-desktop');
+    labIntro.classList.toggle('gyro', isMobile && controls.gyroEnabled);
+    labIntro.classList.remove('hidden');
+    controls.enabled = false;
+    window.addEventListener('keydown', onIntroKey, true);
+    labIntro.querySelector('.intro-close').focus({ preventScroll: true });
+  };
+  labIntro.addEventListener('click', (e) => {
+    if (e.target === labIntro) closeIntro();
+  });
+  labIntro.querySelector('.intro-close').addEventListener('click', closeIntro);
+
   const cvLink = document.getElementById('cv-link');
   cvLink.addEventListener('click', (e) => {
     e.preventDefault();
@@ -916,6 +956,7 @@ async function init() {
     stopLandingVideo();
     overlay.classList.add('hidden');
     startLab();
+    openIntro();
   }
 
   window.addEventListener('resize', () => {

@@ -22,23 +22,12 @@
     <div class="landing-vignette"></div>
     <div class="landing-content">
       <p class="landing-bio">Wun Ting Chan is a NYC-based computer scientist and artist from Hong Kong. Discover my body of work by exploring this digital playground.</p>
-      <div class="landing-paths">
-        <section class="landing-path" aria-labelledby="path-art">
-          <h2 class="path-label" id="path-art">Art portfolio</h2>
-          <button id="enter-btn" class="loading path-btn" disabled>
-            <span class="btn-spinner"></span>
-            <span class="btn-text">Enter</span>
-          </button>
-          <a class="path-sub" href="/arts/text/">or browse the text version</a>
-        </section>
-        <div class="path-divider" aria-hidden="true"></div>
-        <section class="landing-path" aria-labelledby="path-research">
-          <h2 class="path-label" id="path-research">Academic research</h2>
-          <a class="path-btn" href="/research/">View</a>
-          <a class="path-sub" href="/research/ting-CV.pdf">CV</a>
-        </section>
-      </div>
+      <button id="enter-btn" class="loading" disabled>
+        <span class="btn-spinner"></span>
+        <span class="btn-text">Enter</span>
+      </button>
     </div>
+    <a class="landing-research" href="/research/">Academic research <span aria-hidden="true">&rarr;</span></a>
   </div>
   <canvas id="scene-canvas"></canvas>
   <div id="mobile-reticle" class="hidden">
@@ -51,9 +40,38 @@
     <p class="hint-desktop"><kbd>&uarr;&darr;</kbd> walk &middot; <kbd>&larr;&rarr;</kbd> turn &middot; drag to look &middot; scroll to zoom</p>
     <p class="hint-mobile"><span id="hint-mobile-text">hold &amp; drag up/down to walk &middot; hold &amp; drag left/right to turn</span></p>
   </div>
+  <div id="lab-intro" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lab-intro-title">
+    <div class="intro-card">
+      <button class="intro-close" type="button" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+      <h2 id="lab-intro-title">How to explore</h2>
+      <dl class="intro-steps intro-desktop">
+        <dt><kbd>&uarr;</kbd><kbd>&darr;</kbd></dt><dd>walk forward and back</dd>
+        <dt><kbd>&larr;</kbd><kbd>&rarr;</kbd></dt><dd>turn</dd>
+        <dt>drag</dt><dd>look around</dd>
+        <dt>scroll</dt><dd>zoom</dd>
+        <dt>click</dt><dd>a computer screen to open a project</dd>
+      </dl>
+      <dl class="intro-steps intro-mobile">
+        <dt>drag &uarr;&darr;</dt><dd>walk forward and back</dd>
+        <dt class="intro-nogyro">drag &larr;&rarr;</dt><dd class="intro-nogyro">turn</dd>
+        <dt class="intro-gyro">move phone</dt><dd class="intro-gyro">look around</dd>
+        <dt>tap</dt><dd>a computer screen to open a project</dd>
+      </dl>
+      <p class="intro-text">Prefer to read? <a href="/arts/text/">Text version &rarr;</a></p>
+      <p class="intro-dismiss"><span class="intro-desktop">Click</span><span class="intro-mobile">Tap</span> anywhere to start</p>
+    </div>
+  </div>
   <video id="projector-video" src="media/vid/projector.mp4" loop muted playsinline preload="auto" style="display:none"></video>
   <div id="lab-ui">
-    <a id="cv-link" href="#">ting's CV 👀</a>
+    <button id="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="lab-links">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+    <div id="lab-links">
+      <a id="cv-link" class="lab-link" href="#">ting's CV 👀</a>
+      <a id="text-link" class="lab-link" href="/arts/text/">text version</a>
+    </div>
     <button id="gyro-toggle" type="button" title="Toggle gyroscope" aria-label="Toggle gyroscope" style="display:none">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="4" ry="10"/></svg>
     </button>
