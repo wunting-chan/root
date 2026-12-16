@@ -33,7 +33,6 @@ export const NAV = [
   { label: 'Translations', href: '/arts/text/translations/' },
   { label: 'Acting', href: '/arts/text/acting/' },
   { label: 'About', href: '/arts/text/about/' },
-  { label: 'Press', href: '/arts/text/press/' },
   { label: 'Contact', href: '/arts/text/contact/' },
 ];
 
@@ -137,6 +136,28 @@ export const HOME_ORDER = [
   'Temporary Autonomous Zone Traditional Chinese Translation',
   'eliza',
   'humanjuices',
+  'Sculpture Work',
+];
+
+// The text-site home page shows only this artist bio. Paragraphs are trusted
+// HTML (inline links), written here rather than escaped.
+export const HOME_BIO = [
+  'Wun Ting Chan is a computer scientist and artist from Hong Kong. Chan has a B.F.A. in Visual Communications from Northwest College of Art, a B.S. in Computer Science from Evergreen State College, and she is currently pursuing an M.S. in Computer Science at the Courant Institute of Mathematical Sciences, New York University. She is a member of the <a href="https://agenticlearning.ai/">Agentic Learning AI Lab</a>, supervised by Dr. Mengye Ren.',
+  'Chan’s artistic practice aims to disrupt the status quo by injecting neologisms as texts and as art objects into the cultural corpus. In her most recent work, she was commissioned by the <a href="https://bioartethics.xyz/f/beak-research-fellow-wun-ting-chan-at-ttt-ljubljana">Bioarts Ethical Advisory Komission (BEAK)</a> for the English–Simplified Chinese translation of <a href="https://www.hackteria.org/projects/news/open-letter-to-lulu-and-nana/"><cite>Human Germline Gene Editing is Bioart: An Open Letter to Lulu and Nana</cite></a> by <a href="https://emutagen.com/">Dr. Adam Zaretsky</a>, a bioart-centric, cross-disciplinary critique of human germline editing.',
+];
+
+// Order of the Work page, newest first (titles as in projectData.js). The 3D
+// data order can't change without breaking project ids, so the text site
+// orders itself here. Any project not listed is appended at the end.
+export const WORK_ORDER = [
+  'Amor Real',
+  'InFlux',
+  'humanjuices',
+  'eliza',
+  'Evading Online Keyword Censorship',
+  'Temporary Autonomous Zone Traditional Chinese Translation',
+  'writings',
+  'past shows',
   'Sculpture Work',
 ];
 
@@ -253,6 +274,9 @@ export const TRANSLATIONS = {
   ],
 };
 
+// PRESS is not published for now (the page redirects to About). Its copy is kept
+// here so the page can be restored by calling buildPress() again in
+// build-text-site.mjs and re-adding the NAV item above.
 export const PRESS = {
   intro:
     'Press materials. Bios may be selected and copied directly. Please credit photographers where noted.',
@@ -267,15 +291,21 @@ export const PRESS = {
 };
 
 export const CONTACT = {
-  intro: 'Public contact and verified profiles.',
-  profiles: [{ label: 'GitHub', url: 'https://github.com/wunting-chan' }],
+  // Email is stored in parts and rendered as "name [at] domain [dot] tld" with no
+  // mailto link, so it stays readable for people but is not a scrapeable address
+  // (in the generated pages or in this public repo).
+  email: { name: 'wuntingchan', domain: 'protonmail', tld: 'com' },
+  profiles: [
+    { label: 'GitHub', url: 'https://github.com/wunting-chan' },
+    { label: 'Instagram (@wuntingclan)', url: 'https://www.instagram.com/wuntingclan/' },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/wun-ting-chan' },
+  ],
 };
 
 // Items that are specified but not yet publicly confirmed. Surfaced to the
 // maintainer in the build log and handoff only — never rendered publicly.
 export const MISSING = [
   'Final short (60-word) and 150-word biographies, and approved intro wording.',
-  'Chosen public contact email (no address found in repo) — blocks Contact/Press email and mailto.',
   'Approved personal pronouns, and any Chinese name / Chinese bios if desired.',
   'Acting: approved Superfakes credit wording, character spelling, platform, date, stills/clip access, role description (none published here).',
   'Portraits (headshot + editorial + working) with photographer and usage credits.',

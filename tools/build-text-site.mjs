@@ -18,7 +18,7 @@ import https from 'node:https';
 
 import { projects } from '../arts/js/projectData.js';
 import {
-  SITE, NAV, PROJECT_SLUGS, CHILD_SLUGS, PROJECT_META, HOME_ORDER,
+  SITE, NAV, PROJECT_SLUGS, CHILD_SLUGS, PROJECT_META, HOME_ORDER, HOME_BIO, WORK_ORDER,
   ABOUT, RESEARCH, TRANSLATIONS, PRESS, CONTACT, MISSING,
 } from './text-content.mjs';
 
@@ -128,7 +128,7 @@ function navHtml(activeHref) {
 
 function footerHtml() {
   return `<footer class="site-footer">
-  <p class="row"><a href="/arts/text/">Text home</a> &middot; <a href="/arts/">3D experience</a></p>
+  <p class="row"><a href="/arts/text/">Text home</a> &middot; <a href="/arts/3D/">3D experience</a></p>
   <p class="row muted">${esc(SITE.nameFull)} &middot; ting.directory</p>
 </footer>`;
 }
@@ -315,35 +315,27 @@ function entryHtml(project, { collectionNote } = {}) {
 /* ───────────────────────── pages ───────────────────────── */
 
 function buildHome() {
-  const featured = HOME_ORDER.map((t) => bySlug[t]).filter(Boolean);
-  const rows = featured.map((p) => entryHtml(p)).join('\n');
+  // Only the artist bio (HOME_BIO in text-content.mjs).
   const body = `
 <h1>${esc(SITE.nameFull)}</h1>
-<p class="lede">${esc(SITE.intro)}</p>
-<p>This is a fast, text-first entrance to the portfolio. The same work is also
-explorable as a <a href="/arts/">3D computer-lab experience</a>.</p>
-
-<h2>Selected work</h2>
-<div class="controls" data-image-toggle></div>
-<ul class="index">
-${rows}
-</ul>
-<p><a href="/arts/text/work/">All work and archive &rarr;</a> &middot;
-<a href="/arts/text/about/">About</a> &middot;
-<a href="/arts/text/contact/">Contact</a></p>
+${HOME_BIO.map((p) => `<p>${p}</p>`).join('\n')}
 `;
   writePage('', layout({
     title: SITE.name,
-    desc: SITE.intro,
+    desc: 'Wun Ting Chan is a computer scientist and artist from Hong Kong.',
     path: '/arts/text/',
     bodyHtml: body,
     ogImage: bySlug['InFlux']?.cover?.src,
-    imageToggle: true,
   }));
 }
 
 function buildWork() {
-  const rows = model
+  const rank = (p) => {
+    const i = WORK_ORDER.indexOf(p.title);
+    return i === -1 ? WORK_ORDER.length : i;
+  };
+  const rows = [...model]
+    .sort((a, b) => rank(a) - rank(b))
     .map((p) => {
       if (p.isCollection) {
         const n = p.children.length;
@@ -607,7 +599,8 @@ function buildContact() {
     .join('');
   const body = `
 <h1>Contact</h1>
-<p class="lede">${esc(CONTACT.intro)}</p>
+<h2>Email</h2>
+<p>${esc(CONTACT.email.name)} <span class="muted">[at]</span> ${esc(CONTACT.email.domain)} <span class="muted">[dot]</span> ${esc(CONTACT.email.tld)}</p>
 <h2>Profiles</h2>
 <ul class="links">${profiles}</ul>
 <h2>CV</h2>
@@ -626,7 +619,7 @@ function buildContact() {
 function collectRoutes() {
   const routes = new Set([
     '/arts/text/', '/arts/text/work/', '/arts/text/about/', '/arts/text/research/',
-    '/arts/text/translations/', '/arts/text/acting/', '/arts/text/press/', '/arts/text/contact/',
+    '/arts/text/translations/', '/arts/text/acting/', '/arts/text/contact/',
   ]);
   for (const p of model) {
     routes.add(p.url);
@@ -636,7 +629,7 @@ function collectRoutes() {
 }
 
 function buildSitemap() {
-  const urls = ['/', '/arts/', '/research/', ...collectRoutes()];
+  const urls = ['/', '/arts/3D/', '/research/', ...collectRoutes()];
   const body = urls
     .map((u) => `  <url><loc>${SITE.origin}${u}</loc></url>`)
     .join('\n');
@@ -713,7 +706,9 @@ async function main() {
   buildResearch();
   buildTranslations();
   buildActing();
-  buildPress();
+  // Press page retired for now: old links redirect to About. To restore it,
+  // call buildPress() here instead and re-add its NAV item and sitemap route.
+  writePage('press', '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page moved</title><link rel="canonical" href="https://ting.directory/arts/text/about/"><meta http-equiv="refresh" content="0;url=/arts/text/about/"></head><body><p>Continue to <a href="/arts/text/about/">About</a>.</p></body></html>\n');
   buildContact();
   buildSitemap();
   buildRobots();
