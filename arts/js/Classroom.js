@@ -9,11 +9,15 @@ const ROOM_HEIGHT = 3.2;
 
 const PC_SCALE = 0.13;
 const CHAIR_SCALE = 0.085;
-const PC_COUNT = 5;
 
 const TABLE_HEIGHT = 0.75;
 const TABLE_DEPTH = 1.15;
-const TABLE_LENGTH = 9;
+// The main table runs along X. Its +X end (toward the visitor's drop-in point
+// at x = 7) was extended to seat a sixth PC, so it is no longer centered on 0.
+const TABLE_X_MIN = -4.5;
+const TABLE_X_MAX = 5.75;
+const TABLE_LENGTH = TABLE_X_MAX - TABLE_X_MIN;
+const TABLE_CENTER_X = (TABLE_X_MIN + TABLE_X_MAX) / 2;
 
 const loader = new GLTFLoader();
 
@@ -83,21 +87,22 @@ function buildTable(scene, tableZ) {
   // Tabletop
   const topGeo = new THREE.BoxGeometry(TABLE_LENGTH, 0.04, TABLE_DEPTH);
   const top = new THREE.Mesh(topGeo, woodMat);
-  top.position.set(0, TABLE_HEIGHT, tableZ);
+  top.position.set(TABLE_CENTER_X, TABLE_HEIGHT, tableZ);
   scene.add(top);
 
   // Legs
   const legGeo = new THREE.BoxGeometry(0.05, TABLE_HEIGHT, 0.05);
   const legMat = new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.6, metalness: 0.3 });
-  const halfL = TABLE_LENGTH / 2 - 0.15;
+  const leftX = TABLE_X_MIN + 0.15;
+  const rightX = TABLE_X_MAX - 0.15;
   const halfD = TABLE_DEPTH / 2 - 0.1;
   const legPositions = [
-    [-halfL, TABLE_HEIGHT / 2, tableZ - halfD],
-    [-halfL, TABLE_HEIGHT / 2, tableZ + halfD],
-    [halfL, TABLE_HEIGHT / 2, tableZ - halfD],
-    [halfL, TABLE_HEIGHT / 2, tableZ + halfD],
-    [0, TABLE_HEIGHT / 2, tableZ - halfD],
-    [0, TABLE_HEIGHT / 2, tableZ + halfD],
+    [leftX, TABLE_HEIGHT / 2, tableZ - halfD],
+    [leftX, TABLE_HEIGHT / 2, tableZ + halfD],
+    [rightX, TABLE_HEIGHT / 2, tableZ - halfD],
+    [rightX, TABLE_HEIGHT / 2, tableZ + halfD],
+    [TABLE_CENTER_X, TABLE_HEIGHT / 2, tableZ - halfD],
+    [TABLE_CENTER_X, TABLE_HEIGHT / 2, tableZ + halfD],
   ];
   for (const [x, y, z] of legPositions) {
     const leg = new THREE.Mesh(legGeo, legMat);
@@ -108,7 +113,7 @@ function buildTable(scene, tableZ) {
   // Front apron
   const apronGeo = new THREE.BoxGeometry(TABLE_LENGTH, 0.07, 0.025);
   const apron = new THREE.Mesh(apronGeo, legMat);
-  apron.position.set(0, TABLE_HEIGHT - 0.05, tableZ + halfD);
+  apron.position.set(TABLE_CENTER_X, TABLE_HEIGHT - 0.05, tableZ + halfD);
   scene.add(apron);
 }
 
@@ -121,12 +126,15 @@ function placeComputers(scene, gltf, tableZ) {
 
   // Each PC gets a slightly randomized position and angle along the table
   // Reference photo: PCs angled ~15-25deg, slightly staggered, pushed toward back of table
+  // `project` is the index into projects (projectData.js) shown on that screen.
   const pcConfigs = [
-    { x: -3.6, zOff: -0.18, angle: 0.30 },
-    { x: -1.8, zOff: -0.22, angle: 0.22 },
-    { x: 0.1,  zOff: -0.15, angle: 0.18 },
-    { x: 1.9,  zOff: -0.20, angle: 0.25 },
-    { x: 3.5,  zOff: -0.25, angle: 0.35 },
+    { x: -3.6, zOff: -0.18, angle: 0.30, project: 0 },
+    { x: -1.8, zOff: -0.22, angle: 0.22, project: 1 },
+    { x: 0.1,  zOff: -0.15, angle: 0.18, project: 2 },
+    { x: 1.9,  zOff: -0.20, angle: 0.25, project: 3 },
+    { x: 3.5,  zOff: -0.25, angle: 0.35, project: 4 },
+    // Nearest the drop-in point, turned further toward arriving visitors
+    { x: 5.2,  zOff: -0.22, angle: 0.55, project: 8 },
   ];
 
   for (const cfg of pcConfigs) {
@@ -139,6 +147,7 @@ function placeComputers(scene, gltf, tableZ) {
 
     const screenMesh = findScreenMesh(pc);
     if (screenMesh) {
+      screenMesh.userData.projectIndex = cfg.project;
       screenMeshes.push(screenMesh);
     }
   }
@@ -169,6 +178,7 @@ function placeChairs(scene, gltf, tableZ) {
     { x: 0.3,  z: tableZ + 1.2, rot: 3.5 },
     { x: 2.1,  z: tableZ + 0.9, rot: 3.1 },
     { x: 3.4,  z: tableZ + 1.15, rot: 3.6 },
+    { x: 5.35, z: tableZ + 1.05, rot: 3.7 },
   ];
 
   for (const cfg of chairConfigs) {
@@ -436,6 +446,7 @@ function buildBookTable(scene, tableZ, pcGltf) {
   group.add(pc);
 
   const screenMesh = findScreenMesh(pc);
+  if (screenMesh) screenMesh.userData.projectIndex = 5; // TAZ, beside its posters
 
   // Books on the right side of the table (-Z in local space)
   const bookW = 0.18;

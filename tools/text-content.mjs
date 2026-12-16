@@ -47,6 +47,7 @@ export const PROJECT_SLUGS = {
   'Temporary Autonomous Zone Traditional Chinese Translation': 'taz',
   'Sculpture Work': 'sculpture-work',
   'InFlux': 'influx',
+  'Amor Real': 'amor-real',
 };
 
 // Stable slug for individual child entries that get their own page, keyed by
@@ -113,12 +114,24 @@ export const PROJECT_META = {
     // No still image in the shared data; use the work's own video thumbnail.
     coverUrl: 'https://img.youtube.com/vi/tt6TRfiM3Jg/hqdefault.jpg',
   },
+  'Amor Real': {
+    medium: 'Web design · online exhibit',
+    year: '2026',
+    status: 'completed',
+    display: 'Amor Real — Archivo de Cobijas',
+    // The monitor screenshot lives in the repo (not on R2), so point at it directly.
+    coverUrl: '/arts/projects/amor-real/images/00.jpg',
+    coverAlt: 'The Archivo de Cobijas online exhibit: a corridor of clotheslines hung with photographed cobijas.',
+    // Label for the data's directUrl (the exhibit), instead of the generic one.
+    liveLinkLabel: 'Visit the Archivo de Cobijas',
+  },
 };
 
 // Which top-level projects appear, and in what order, on the Home index.
 // Existing data order is used as-is (not labeled editorially selected) until
 // Ting chooses featured projects. Collections are surfaced on Work.
 export const HOME_ORDER = [
+  'Amor Real',
   'InFlux',
   'Evading Online Keyword Censorship',
   'Temporary Autonomous Zone Traditional Chinese Translation',

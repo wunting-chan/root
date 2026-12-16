@@ -249,4 +249,28 @@ export const projects = [
       ),
     ],
   },
+  // index 8 — the table monitor nearest the visitor's drop-in point (see
+  // placeComputers in Classroom.js). Appended so existing project ids stay put.
+  {
+    title: 'Amor Real',
+    subtitle:
+      'A website and online exhibit made with Amor Real, a foundation in the Santa Fe district of Bogot\u00e1, during my 2026 Piso T\u00e9rmico art residency with Virreina.',
+    screenImage: 'projects/amor-real/images/00.jpg',
+    screenOverlay: true,
+    screenTitle: 'Amor Real \u2014 Archivo de Cobijas',
+    screenSubtitle: 'An online exhibit of the cobijas Diamantina Arco\u00edris has collected in Santa Fe, Bogot\u00e1.',
+    links: [
+      link('Amor Real website', 'https://amor-real.love/'),
+    ],
+    directUrl: 'https://amor-real.love/archivo',
+    captions: [],
+    sections: [
+      section(
+        '',
+        'For my summer 2026 Piso T\u00e9rmico art residency with Virreina in Bogot\u00e1, I made a website for Amor Real, a foundation in the Santa Fe district. I interviewed the foundation\u2019s founder, Diamantina Arco\u00edris, and designed an online exhibit, the Archivo de Cobijas, to show the cobijas (blankets) she has collected over the years from the people the foundation has helped.\n\n' +
+        'Diamantina used to run a homeless shelter at the foundation; today Amor Real offers showers and clothing to people living on the street. When people come in, they sometimes leave their cobijas behind. Diamantina cleans and restores them, and makes new garments from the collection. In our interview she spoke about the cultural importance of the cobijas, and how everybody had them in their homes growing up.\n\n' +
+        'She has been photographing the collection for years. I asked her for the files, more than 700 images, and used them as 2D textures on the \u201cfabric\u201d meshes of the exhibit, so visitors can scroll down a corridor of hanging cobijas and click any one to see it up close.'
+      ),
+    ],
+  },
 ];

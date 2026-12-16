@@ -136,8 +136,10 @@ function footerHtml() {
 function layout({ title, desc, path, bodyHtml, ogImage, imageToggle }) {
   const canonical = `${SITE.origin}${path}`;
   const fullTitle = title === SITE.name ? title : `${title} — ${SITE.name}`;
-  const og = ogImage
-    ? `\n  <meta property="og:image" content="${escAttrUrl(ogImage)}">`
+  // Social previews need an absolute URL; site-relative covers get the origin.
+  const ogAbs = ogImage && ogImage.startsWith('/') ? `${SITE.origin}${ogImage}` : ogImage;
+  const og = ogAbs
+    ? `\n  <meta property="og:image" content="${escAttrUrl(ogAbs)}">`
     : '';
   // Set the hide-images preference before paint to avoid a flash.
   const preScript = imageToggle
@@ -401,7 +403,7 @@ function buildProjectPage(project) {
   } else {
     // External links / PDFs
     if (p.links && p.links.length) body += `\n${linksList(p.links.map((l) => ({ label: l.text, url: l.url })))}`;
-    if (p.directUrl) body += `\n${linksList([{ label: 'Visit the live site', url: p.directUrl }])}`;
+    if (p.directUrl) body += `\n${linksList([{ label: meta.liveLinkLabel || 'Visit the live site', url: p.directUrl }])}`;
 
     // Cover first (if we have one, it isn't already in the gallery, and it isn't
     // merely a video thumbnail that the video block already shows).

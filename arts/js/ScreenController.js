@@ -30,7 +30,10 @@ export class ScreenController {
       this._normalizeUVs(mesh);
 
       const color = SCREEN_COLORS[i % SCREEN_COLORS.length];
-      const project = projects[i] || {};
+      // Screens carry their project id (set in Classroom.js); fall back to
+      // screen order for any screen that does not.
+      const projectIndex = mesh.userData.projectIndex ?? i;
+      const project = projects[projectIndex] || {};
 
       mesh.material = new THREE.MeshBasicMaterial({
         map: texture,
@@ -50,7 +53,7 @@ export class ScreenController {
         bratColor: project.bratColor || '#8ACE00',
         listScreen: !!project.listScreen,
         children: project.children || [],
-        projectIndex: i,
+        projectIndex,
         listItemRects: [],
       };
 

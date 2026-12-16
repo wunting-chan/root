@@ -507,6 +507,14 @@ export class MonitorInteraction {
     this._screenController = sc;
   }
 
+  // Each screen mesh carries the id of the project it shows (set in
+  // Classroom.js). Screen order and project order differ, so always look the
+  // project up through this rather than by the screen's position in the array.
+  _projectIndexOf(screenMesh) {
+    const pi = screenMesh?.userData?.projectIndex;
+    return pi ?? this.screenMeshes.indexOf(screenMesh);
+  }
+
   _handleClick() {
     if (this.isTransitioning) return;
 
@@ -517,16 +525,17 @@ export class MonitorInteraction {
       this.raycaster.setFromCamera(clickOrigin, this.camera);
       const hits = this.raycaster.intersectObjects([this.selectedScreen]);
       if (hits.length > 0) {
-        const idx = this.screenMeshes.indexOf(this.selectedScreen);
-        const project = this._projects[idx];
+        const screenIdx = this.screenMeshes.indexOf(this.selectedScreen);
+        const projectIdx = this._projectIndexOf(this.selectedScreen);
+        const project = this._projects[projectIdx];
 
         if (project && project.listScreen && this._screenController) {
           const uv = hits[0].uv;
           if (uv) {
-            const screenEntry = this._screenController.screens[idx];
+            const screenEntry = this._screenController.screens[screenIdx];
             const childIdx = this._screenController.getListItemAtUV(screenEntry, uv.x, uv.y);
             if (childIdx >= 0) {
-              this._navigateToChild(idx, childIdx);
+              this._navigateToChild(projectIdx, childIdx, screenIdx);
             }
           }
           return;
@@ -544,23 +553,23 @@ export class MonitorInteraction {
     }
   }
 
-  _navigateToChild(projectIdx, childIdx) {
+  _navigateToChild(projectIdx, childIdx, screenIdx) {
     const project = this._projects[projectIdx];
     const child = project.children && project.children[childIdx];
     if (!child) return;
 
     if (child.href && child.href.toLowerCase().endsWith('.pdf')) {
-      this._saveLabState(projectIdx);
+      this._saveLabState(screenIdx);
       const backUrl = encodeURIComponent('index.html?restore=1');
       const pdfUrl = encodeURIComponent(child.href);
       const pdfTitle = encodeURIComponent(child.title);
       window.location.href = `pdf-viewer.html?url=${pdfUrl}&title=${pdfTitle}&back=${backUrl}`;
     } else if (child.href) {
-      this._saveLabState(projectIdx);
+      this._saveLabState(screenIdx);
       history.replaceState({}, '', 'index.html?restore=1');
       window.location.href = child.href;
     } else {
-      this._saveLabState(projectIdx);
+      this._saveLabState(screenIdx);
       window.location.href = `project.html?id=${projectIdx}&child=${childIdx}`;
     }
   }
@@ -577,7 +586,7 @@ export class MonitorInteraction {
   }
 
   _navigateToProject() {
-    const idx = this.screenMeshes.indexOf(this.selectedScreen);
+    const idx = this._projectIndexOf(this.selectedScreen);
     const project = this._projects[idx];
 
     if (project && project.directUrl) {
@@ -706,7 +715,7 @@ export class MonitorInteraction {
         document.body.appendChild(hint);
       }
       if (mode === 'view') {
-        const idx = this.selectedScreen ? this.screenMeshes.indexOf(this.selectedScreen) : -1;
+        const idx = this.selectedScreen ? this._projectIndexOf(this.selectedScreen) : -1;
         const proj = idx >= 0 ? this._projects[idx] : null;
         const isList = proj && proj.listScreen;
         if (isList) {

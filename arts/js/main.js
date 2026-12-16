@@ -156,7 +156,10 @@ async function init() {
     window.history.replaceState({}, '', window.location.pathname);
   } else {
     camera.position.set(7.0, TABLE_HEIGHT + 0.55, tableZ + 1.2);
-    initialYaw = Math.PI / 2 + 0.15;
+    // Turned slightly right of straight down the room so the newest PC, at the
+    // near end of the table, is fully in view on arrival (keep SPAWN_YAW below
+    // in sync).
+    initialYaw = Math.PI / 2 - 0.05;
     initialPitch = -0.08;
   }
 
@@ -165,7 +168,7 @@ async function init() {
   // Easter-egg door
   const door = buildDoor(scene);
   const SPAWN_POS = new THREE.Vector3(7.0, TABLE_HEIGHT + 0.55, tableZ + 1.2);
-  const SPAWN_YAW = Math.PI / 2 + 0.15;
+  const SPAWN_YAW = Math.PI / 2 - 0.05;
   const SPAWN_PITCH = -0.08;
   let doorFalling = false;
   let doorFallTime = 0;
