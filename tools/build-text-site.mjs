@@ -18,7 +18,7 @@ import https from 'node:https';
 
 import { projects } from '../arts/js/projectData.js';
 import {
-  SITE, NAV, PROJECT_SLUGS, CHILD_SLUGS, PROJECT_META, HOME_ORDER, HOME_BIO, WORK_ORDER,
+  SITE, NAV, REDIRECTS, TEXT_HIDDEN_CHILDREN, PROJECT_SLUGS, CHILD_SLUGS, PROJECT_META, HOME_ORDER, HOME_BIO, WORK_ORDER,
   ABOUT, RESEARCH, TRANSLATIONS, PRESS, CONTACT, MISSING,
 } from './text-content.mjs';
 
@@ -55,6 +55,12 @@ const slugify = (s) =>
 
 const isExternal = (url) => /^https?:\/\//i.test(url);
 const isPdf = (url) => /\.pdf(\?.*)?$/i.test(url);
+
+function writeRedirect(routeDir, target) {
+  writePage(routeDir, `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page moved</title><link rel="canonical" href="https://ting.directory${target}"><meta http-equiv="refresh" content="0;url=${target}"></head><body><p>Continue to <a href="${target}">${target}</a>.</p></body></html>
+`);
+}
 
 function writePage(routeDir, html) {
   const dir = join(OUT, routeDir);
@@ -266,7 +272,9 @@ function videoHtml(vid) {
 function normalize(p, index) {
   const meta = PROJECT_META[p.title] || {};
   const slug = PROJECT_SLUGS[p.title] || slugify(p.title);
-  const children = Array.isArray(p.children) ? p.children : [];
+  const children = (Array.isArray(p.children) ? p.children : []).filter(
+    (c) => !TEXT_HIDDEN_CHILDREN.some((t) => c.title.toLowerCase().includes(t.toLowerCase())),
+  );
   return {
     raw: p,
     index,
@@ -330,12 +338,14 @@ ${HOME_BIO.map((p) => `<p>${p}</p>`).join('\n')}
   }));
 }
 
-function buildWork() {
+function buildArt() {
   const rank = (p) => {
     const i = WORK_ORDER.indexOf(p.title);
     return i === -1 ? WORK_ORDER.length : i;
   };
-  const rows = [...model]
+  const inNav = new Set(NAV.map((n) => n.href));
+  const rows = model
+    .filter((p) => !inNav.has(p.url))
     .sort((a, b) => rank(a) - rank(b))
     .map((p) => {
       if (p.isCollection) {
@@ -346,17 +356,17 @@ function buildWork() {
     })
     .join('\n');
   const body = `
-<h1>Work</h1>
+<h1>Art</h1>
 <p class="lede">All public art and design projects, including collections and the archive.</p>
 <div class="controls" data-image-toggle></div>
 <ul class="index">
 ${rows}
 </ul>
 `;
-  writePage('work', layout({
-    title: 'Work',
+  writePage('art', layout({
+    title: 'Art',
     desc: 'All public art and design projects by Wun Ting Chan, including collections and archive.',
-    path: '/arts/text/work/',
+    path: '/arts/text/art/',
     bodyHtml: body,
     imageToggle: true,
   }));
@@ -366,8 +376,8 @@ function buildProjectPage(project) {
   const p = project.raw;
   const meta = project.meta;
 
-  let body = `
-<p class="breadcrumb"><a href="/arts/text/work/">&larr; Work</a></p>
+  const ownNavEntry = NAV.some((n) => n.href === project.url);
+  let body = `${ownNavEntry ? '' : '\n<p class="breadcrumb"><a href="/arts/text/art/">&larr; Art</a></p>'}
 <h1>${esc(project.display)}</h1>`;
   const ml = metaLine(meta);
   if (ml) body += `\n<p class="meta muted">${ml}</p>`;
@@ -437,7 +447,7 @@ function buildChildPage(parent, child) {
   const slug = childSlug(child);
   const media = resolveMedia(child);
   let body = `
-<p class="breadcrumb"><a href="/arts/text/work/">&larr; Work</a> / <a href="${parent.url}">${esc(parent.display)}</a></p>
+<p class="breadcrumb">${NAV.some((n) => n.href === parent.url) ? '' : '<a href="/arts/text/art/">&larr; Art</a> / '}<a href="${parent.url}">${NAV.some((n) => n.href === parent.url) ? '&larr; ' : ''}${esc(parent.display)}</a></p>
 <h1>${esc(child.title)}</h1>`;
   if (child.subtitle) body += `\n<p class="lede">${esc(child.subtitle)}</p>`;
   if (child.links && child.links.length) body += `\n${linksList(child.links.map((l) => ({ label: l.text, url: l.url })))}`;
@@ -619,8 +629,8 @@ function buildContact() {
 
 function collectRoutes() {
   const routes = new Set([
-    '/arts/text/', '/arts/text/work/', '/arts/text/about/', '/arts/text/research/',
-    '/arts/text/translations/', '/arts/text/acting/', '/arts/text/contact/',
+    '/arts/text/', '/arts/text/art/', '/arts/text/about/',
+    '/arts/text/translations/', '/arts/text/contact/',
   ]);
   for (const p of model) {
     routes.add(p.url);
@@ -698,18 +708,17 @@ async function checkMedia() {
 async function main() {
   copyAssets();
   buildHome();
-  buildWork();
+  buildArt();
   for (const p of model) {
     buildProjectPage(p);
     for (const c of p.children) if (childIsPage(c)) buildChildPage(p, c);
   }
   buildAbout();
-  buildResearch();
   buildTranslations();
-  buildActing();
-  // Press page retired for now: old links redirect to About. To restore it,
-  // call buildPress() here instead and re-add its NAV item and sitemap route.
-  writePage('press', '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page moved</title><link rel="canonical" href="https://ting.directory/arts/text/about/"><meta http-equiv="refresh" content="0;url=/arts/text/about/"></head><body><p>Continue to <a href="/arts/text/about/">About</a>.</p></body></html>\n');
+  // Retired pages (Work, Applied work, Acting, Press): their old addresses
+  // forward to REDIRECTS in text-content.mjs. buildResearch(), buildActing()
+  // and buildPress() are kept so a page can be restored.
+  for (const [route, target] of Object.entries(REDIRECTS)) writeRedirect(route, target);
   buildContact();
   buildSitemap();
   buildRobots();

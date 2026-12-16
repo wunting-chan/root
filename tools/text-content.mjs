@@ -28,13 +28,25 @@ export const SITE = {
 // Primary visible navigation (order per spec).
 export const NAV = [
   { label: 'Home', href: '/arts/text/' },
-  { label: 'Work', href: '/arts/text/work/' },
-  { label: 'Applied work', href: '/arts/text/research/' },
+  { label: 'Art', href: '/arts/text/art/' },
+  { label: 'Writing', href: '/arts/text/projects/writings/' },
   { label: 'Translations', href: '/arts/text/translations/' },
-  { label: 'Acting', href: '/arts/text/acting/' },
   { label: 'About', href: '/arts/text/about/' },
   { label: 'Contact', href: '/arts/text/contact/' },
 ];
+
+// Retired pages and where their old addresses now send visitors.
+export const REDIRECTS = {
+  work: '/arts/text/art/',          // renamed to Art
+  research: '/arts/text/art/',      // "Applied work": its items live on Art and Writing
+  acting: '/arts/text/about/',
+  press: '/arts/text/about/',       // PRESS copy is kept below
+};
+
+// Collection entries left off the text site (matched by title substring).
+// The Lulu and Nana translation is listed on Translations instead of Writing.
+// (The 3D lab's writings screen reads projectData.js and still shows it.)
+export const TEXT_HIDDEN_CHILDREN = ['Open Letter to Lulu and Nana'];
 
 // Stable slug for each top-level project, keyed by its title in projectData.js.
 export const PROJECT_SLUGS = {
@@ -140,7 +152,7 @@ export const HOME_BIO = [
   'Chan’s artistic practice aims to disrupt the status quo by injecting neologisms as texts and as art objects into the cultural corpus. In her most recent work, she was commissioned by the <a href="https://bioartethics.xyz/f/beak-research-fellow-wun-ting-chan-at-ttt-ljubljana">Bioarts Ethical Advisory Komission (BEAK)</a> for the English–Simplified Chinese translation of <a href="https://www.hackteria.org/projects/news/open-letter-to-lulu-and-nana/"><cite>Human Germline Gene Editing is Bioart: An Open Letter to Lulu and Nana</cite></a> by <a href="https://emutagen.com/">Dr. Adam Zaretsky</a>, a bioart-centric, cross-disciplinary critique of human germline editing.',
 ];
 
-// Order of the Work page, newest first (titles as in projectData.js). The 3D
+// Order of the Art page, newest first (titles as in projectData.js). The 3D
 // data order can't change without breaking project ids, so the text site
 // orders itself here. Any project not listed is appended at the end.
 export const WORK_ORDER = [
@@ -150,7 +162,6 @@ export const WORK_ORDER = [
   'eliza',
   'Evading Online Keyword Censorship',
   'Temporary Autonomous Zone Traditional Chinese Translation',
-  'writings',
   'past shows',
   'Sculpture Work',
 ];
