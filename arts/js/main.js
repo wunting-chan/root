@@ -343,8 +343,7 @@ async function init() {
     });
   }
 
-  // On touch screens the CV and text-version links sit behind a menu button
-  // (#menu-toggle is hidden on desktop, where the links show in a row).
+  // The artist bio, CV and text-site links sit behind a menu button.
   const menuToggle = document.getElementById('menu-toggle');
   const setMenuOpen = (open) => {
     labUI.classList.toggle('menu-open', open);
@@ -382,6 +381,51 @@ async function init() {
     if (e.target === labIntro) closeIntro();
   });
   labIntro.querySelector('.intro-close').addEventListener('click', closeIntro);
+
+  // Artist bio panel (menu > artist bio). The text is taken from the text
+  // site's home page, so the bio is written in one place (HOME_BIO in
+  // tools/text-content.mjs). Links open in a new tab to keep the lab open.
+  const labBio = document.getElementById('lab-bio');
+  const bioBody = labBio.querySelector('.bio-body');
+  let bioLoaded = false;
+  const loadBio = async () => {
+    if (bioLoaded) return;
+    try {
+      const res = await fetch('/arts/text/');
+      if (!res.ok) return;
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      const paras = [...doc.querySelectorAll('main p')];
+      if (!paras.length) return;
+      bioBody.replaceChildren(...paras.map((el) => document.importNode(el, true)));
+      bioBody.querySelectorAll('a').forEach((a) => {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      });
+      bioLoaded = true;
+    } catch { /* keep the fallback link to the text site */ }
+  };
+  const onBioKey = (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeBio(); }
+  };
+  const closeBio = () => {
+    if (labBio.classList.contains('hidden')) return;
+    labBio.classList.add('hidden');
+    controls.enabled = true;
+    window.removeEventListener('keydown', onBioKey, true);
+  };
+  const openBio = () => {
+    setMenuOpen(false);
+    loadBio();
+    labBio.classList.remove('hidden');
+    controls.enabled = false;
+    window.addEventListener('keydown', onBioKey, true);
+    labBio.querySelector('.intro-close').focus({ preventScroll: true });
+  };
+  labBio.addEventListener('click', (e) => {
+    if (e.target === labBio) closeBio();
+  });
+  labBio.querySelector('.intro-close').addEventListener('click', closeBio);
+  document.getElementById('bio-link').addEventListener('click', openBio);
 
   const cvLink = document.getElementById('cv-link');
   cvLink.addEventListener('click', (e) => {
