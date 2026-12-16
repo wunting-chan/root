@@ -12,6 +12,10 @@ const CHAIR_SCALE = 0.085;
 
 const TABLE_HEIGHT = 0.75;
 const TABLE_DEPTH = 1.15;
+// Extra depth on the back (-Z) side of the main table only, so the backs of the
+// angled PCs (which reach z ≈ -1.59) rest on the top instead of hanging off.
+// The front edge, where the keyboards sit, stays at tableZ + TABLE_DEPTH / 2.
+const TABLE_BACK_EXTRA = 0.425;
 // The main table runs along X. Its +X end (toward the visitor's drop-in point
 // at x = 7) was extended to seat a sixth PC, so it is no longer centered on 0.
 // The sixth PC's mouse reaches x ≈ 6.02, so the top runs a little past that.
@@ -87,10 +91,13 @@ function buildTable(scene, tableZ) {
     metalness: 0.05,
   });
 
-  // Tabletop
-  const topGeo = new THREE.BoxGeometry(TABLE_LENGTH, 0.04, TABLE_DEPTH);
+  // Tabletop: front edge at tableZ + TABLE_DEPTH / 2, deepened at the back.
+  const depth = TABLE_DEPTH + TABLE_BACK_EXTRA;
+  const frontZ = tableZ + TABLE_DEPTH / 2;
+  const centerZ = frontZ - depth / 2;
+  const topGeo = new THREE.BoxGeometry(TABLE_LENGTH, 0.04, depth);
   const top = new THREE.Mesh(topGeo, woodMat);
-  top.position.set(TABLE_CENTER_X, TABLE_HEIGHT, tableZ);
+  top.position.set(TABLE_CENTER_X, TABLE_HEIGHT, centerZ);
   scene.add(top);
 
   // Legs
@@ -98,14 +105,15 @@ function buildTable(scene, tableZ) {
   const legMat = new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.6, metalness: 0.3 });
   const leftX = TABLE_X_MIN + 0.15;
   const rightX = TABLE_X_MAX - 0.15;
-  const halfD = TABLE_DEPTH / 2 - 0.1;
+  const legFrontZ = frontZ - 0.1;
+  const legBackZ = frontZ - depth + 0.1;
   const legPositions = [
-    [leftX, TABLE_HEIGHT / 2, tableZ - halfD],
-    [leftX, TABLE_HEIGHT / 2, tableZ + halfD],
-    [rightX, TABLE_HEIGHT / 2, tableZ - halfD],
-    [rightX, TABLE_HEIGHT / 2, tableZ + halfD],
-    [TABLE_CENTER_X, TABLE_HEIGHT / 2, tableZ - halfD],
-    [TABLE_CENTER_X, TABLE_HEIGHT / 2, tableZ + halfD],
+    [leftX, TABLE_HEIGHT / 2, legBackZ],
+    [leftX, TABLE_HEIGHT / 2, legFrontZ],
+    [rightX, TABLE_HEIGHT / 2, legBackZ],
+    [rightX, TABLE_HEIGHT / 2, legFrontZ],
+    [TABLE_CENTER_X, TABLE_HEIGHT / 2, legBackZ],
+    [TABLE_CENTER_X, TABLE_HEIGHT / 2, legFrontZ],
   ];
   for (const [x, y, z] of legPositions) {
     const leg = new THREE.Mesh(legGeo, legMat);
@@ -116,7 +124,7 @@ function buildTable(scene, tableZ) {
   // Front apron
   const apronGeo = new THREE.BoxGeometry(TABLE_LENGTH, 0.07, 0.025);
   const apron = new THREE.Mesh(apronGeo, legMat);
-  apron.position.set(TABLE_CENTER_X, TABLE_HEIGHT - 0.05, tableZ + halfD);
+  apron.position.set(TABLE_CENTER_X, TABLE_HEIGHT - 0.05, legFrontZ);
   scene.add(apron);
 }
 
