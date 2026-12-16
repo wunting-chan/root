@@ -76,7 +76,6 @@ export const PROJECT_META = {
   },
   'Evading Online Keyword Censorship': {
     medium: 'Research · software · steganography',
-    status: 'completed',
     display: 'Evading Online Keyword Censorship (PixelStacks)',
     // The data's screenImage (keyword-censorship/images/00.png) 404s on R2, so
     // use the demo video's YouTube thumbnail as the cover instead.
@@ -85,7 +84,6 @@ export const PROJECT_META = {
   },
   'humanjuices': {
     medium: 'Web design',
-    status: 'completed',
     coverAlt: 'humanjuices.com homepage for designer Giannina Gomez.',
   },
   'eliza': {
@@ -96,19 +94,16 @@ export const PROJECT_META = {
   'Temporary Autonomous Zone Traditional Chinese Translation': {
     medium: 'Translation · book · civic action',
     year: '2020',
-    status: 'completed',
     display: 'Temporary Autonomous Zone — Traditional Chinese Translation',
     coverAlt: 'TAZ Traditional Chinese edition cover/spread.',
   },
   'Sculpture Work': {
     medium: 'Sculpture',
     year: '2019–2022',
-    status: 'completed',
     coverAlt: 'Polycephalic creature sculpture.',
   },
   'InFlux': {
     medium: 'Performance · video · machine learning',
-    status: 'completed',
     coverAlt: 'InFlux performance still (video frame).',
     // No still image in the shared data; use the work's own video thumbnail.
     coverUrl: 'https://img.youtube.com/vi/tt6TRfiM3Jg/hqdefault.jpg',
@@ -116,7 +111,6 @@ export const PROJECT_META = {
   'Amor Real': {
     medium: 'Web design · online exhibit',
     year: '2026',
-    status: 'completed',
     display: 'Amor Real — Archivo de Cobijas',
     // The monitor screenshot lives in the repo (not on R2), so point at it directly.
     coverUrl: '/arts/projects/amor-real/images/00.jpg',

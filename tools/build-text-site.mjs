@@ -189,7 +189,8 @@ function metaLine(meta, { year } = {}) {
   if (y) bits.push(esc(y));
   if (meta.medium) bits.push(esc(meta.medium));
   let html = bits.join(' &middot; ');
-  if (meta.status) {
+  // Only flag work in progress (e.g. 'ongoing'); finished work is the default.
+  if (meta.status && meta.status !== 'completed') {
     html += `${bits.length ? ' &middot; ' : ''}<span class="status">${esc(meta.status)}</span>`;
   }
   return html;
