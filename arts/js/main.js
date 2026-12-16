@@ -4,7 +4,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { buildClassroom, ROOM_WIDTH, ROOM_DEPTH, TABLE_HEIGHT, buildDoor } from './Classroom.js';
 import { ScreenController } from './ScreenController.js';
-import { NavigationControls, isMobile } from './NavigationControls.js';
+import { NavigationControls, isMobile } from './NavigationControls.js?v=20261216b';
 import { MonitorInteraction } from './MonitorInteraction.js';
 import { AudioManager } from './AudioManager.js';
 

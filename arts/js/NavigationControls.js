@@ -2,6 +2,33 @@ import * as THREE from 'three';
 
 export const isMobile = 'ontouchstart' in window || matchMedia('(pointer: coarse)').matches;
 
+// Gyro pitch may go nearly straight up or down (looking at the floor with the
+// phone flat), unlike drag/keyboard pitch (maxPitch).
+const GYRO_MAX_PITCH = THREE.MathUtils.degToRad(85);
+
+function screenAngle() {
+  const a = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0;
+  return THREE.MathUtils.degToRad(a || 0);
+}
+
+// Device orientation (W3C alpha/beta/gamma, degrees) to camera pitch and yaw.
+// Same construction as three.js's former DeviceOrientationControls.
+const _dEuler = new THREE.Euler();
+const _dQuat = new THREE.Quaternion();
+const _qScreen = new THREE.Quaternion();
+const _zAxis = new THREE.Vector3(0, 0, 1);
+const _qBack = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // -90deg about X
+const _outEuler = new THREE.Euler();
+export function deviceToCamera(alpha, beta, gamma, orient) {
+  const d2r = THREE.MathUtils.DEG2RAD;
+  _dEuler.set(beta * d2r, alpha * d2r, -gamma * d2r, 'YXZ');
+  _dQuat.setFromEuler(_dEuler);
+  _dQuat.multiply(_qBack);
+  _dQuat.multiply(_qScreen.setFromAxisAngle(_zAxis, -orient));
+  _outEuler.setFromQuaternion(_dQuat, 'YXZ');
+  return { pitch: _outEuler.x, yaw: _outEuler.y };
+}
+
 export class NavigationControls {
   constructor(camera, domElement, bounds) {
     this.camera = camera;
@@ -248,33 +275,26 @@ export class NavigationControls {
       if (!granted) return false;
 
       this._gyroEnabled = true;
-      this._gyroBaseAlpha = null;
-      this._gyroBaseBeta = null;
+      this._gyroYawOffset = null;
 
+      // Absolute orientation: the camera looks out of the back of the phone, as
+      // through a window. Holding the phone flat looks at the floor, holding it
+      // upright looks ahead. Only the heading is relative: the first reading is
+      // mapped to the direction the visitor is already facing in the room.
+      // Roll is dropped so the horizon stays level.
       this._onDeviceOrientation = (e) => {
         if (!this.enabled || !this._gyroEnabled) return;
-        if (e.alpha === null) return;
+        if (e.alpha === null || e.beta === null || e.gamma === null) return;
 
-        if (this._gyroBaseAlpha === null) {
-          this._gyroBaseAlpha = e.alpha;
-          this._gyroBaseBeta = e.beta;
-        }
+        const { pitch, yaw } = deviceToCamera(e.alpha, e.beta, e.gamma, screenAngle());
 
-        let deltaAlpha = e.alpha - this._gyroBaseAlpha;
-        if (deltaAlpha > 180) deltaAlpha -= 360;
-        if (deltaAlpha < -180) deltaAlpha += 360;
+        if (this._gyroYawOffset === null) this._gyroYawOffset = this.yaw - yaw;
 
-        let deltaBeta = e.beta - this._gyroBaseBeta;
-        deltaBeta = Math.max(-45, Math.min(45, deltaBeta));
-
-        this.yaw = (this._gyroYawBase || this.yaw) + deltaAlpha * (Math.PI / 180);
-        this.pitch = deltaBeta * (Math.PI / 180);
-        this.pitch = Math.max(-this.maxPitch, Math.min(this.maxPitch, this.pitch));
-
+        this.yaw = yaw + this._gyroYawOffset;
+        this.pitch = Math.max(-GYRO_MAX_PITCH, Math.min(GYRO_MAX_PITCH, pitch));
         this._applyRotation();
       };
 
-      this._gyroYawBase = this.yaw;
       window.addEventListener('deviceorientation', this._onDeviceOrientation);
       return true;
     }).catch(() => false);
@@ -286,8 +306,7 @@ export class NavigationControls {
       window.removeEventListener('deviceorientation', this._onDeviceOrientation);
       this._onDeviceOrientation = null;
     }
-    this._gyroBaseAlpha = null;
-    this._gyroBaseBeta = null;
+    this._gyroYawOffset = null;
     // Reset pitch to level so user isn't stuck looking up/down
     this.pitch = 0;
     this._applyRotation();

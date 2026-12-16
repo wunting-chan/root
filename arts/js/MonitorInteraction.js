@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { projects } from './projectData.js';
-import { isMobile } from './NavigationControls.js';
+import { isMobile } from './NavigationControls.js?v=20261216b';
 
 const HOVER_DISTANCE = 7.0;
 const VIEW_DISTANCE = isMobile ? 1.2 : 0.78;

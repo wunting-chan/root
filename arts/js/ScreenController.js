@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { projects } from './projectData.js';
-import { isMobile } from './NavigationControls.js';
+import { isMobile } from './NavigationControls.js?v=20261216b';
 
 const SCREEN_COLORS = [
   '#00ff66',
