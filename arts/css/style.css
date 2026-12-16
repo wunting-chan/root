@@ -347,6 +347,14 @@ kbd {
   transition: background 0.2s, color 0.2s;
 }
 
+/* Desktop: CV sits in the top-left corner, clear of the centred controls
+   hint; "text site" and sound stay top-right. (Touch screens: see below.) */
+#cv-link {
+  position: fixed;
+  top: 1.2rem;
+  left: 1.2rem;
+}
+
 #cv-link:hover,
 #text-link:hover {
   background: rgba(0, 0, 0, 0.75);
@@ -369,6 +377,10 @@ kbd {
     flex-direction: column;
     align-items: flex-end;
     gap: 0.4rem;
+  }
+
+  #cv-link {
+    position: static;
   }
 
   #cv-link,
