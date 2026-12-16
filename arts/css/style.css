@@ -36,6 +36,9 @@ html, body {
   align-items: center;
   justify-content: center;
   background: #0a0a0a;
+  /* The landing video is wider than a phone screen: clip it, or iOS Safari
+     lets the page pan sideways and the centred content looks shifted left. */
+  overflow: hidden;
   transition: opacity 0.8s ease, visibility 0.8s ease;
 }
 
@@ -84,8 +87,13 @@ html, body {
 .landing-content {
   position: relative;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+  width: 100%;
   max-width: 520px;
+  margin: 0 auto;
   padding: 2rem;
   animation: fadeUp 0.8s ease both;
 }
@@ -149,14 +157,10 @@ html, body {
   display: block;
 }
 
-/* Research is a separate portfolio: a quiet link at the foot of the entrance,
-   so the page's main action stays entering the art portfolio. */
+/* Research is a separate portfolio: a quiet link set well below Enter, so
+   the page's main action stays entering the art portfolio. */
 .landing-research {
-  position: absolute;
-  left: 50%;
-  bottom: max(1.6rem, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 2;
+  margin-top: 4.5rem;
   font-size: 0.72rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -166,6 +170,10 @@ html, body {
   opacity: 0.6;
   mix-blend-mode: difference;
   transition: opacity 0.2s;
+}
+
+@media (max-width: 560px) {
+  .landing-research { margin-top: 3.2rem; }
 }
 
 .landing-research:hover,
