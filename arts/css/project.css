@@ -38,6 +38,21 @@ body {
   }
 }
 
+/* Phones: near carousel images, drawn above the text (see project.js). Below
+   the sticky back-nav (z-index 5); never takes clicks or touches. */
+#media-canvas-front {
+  position: fixed;
+  left: 0;
+  top: var(--carousel-top, 0);
+  width: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+body.carousel-expanded #media-canvas-front {
+  display: none;
+}
+
 body.carousel-active #media-canvas {
   pointer-events: auto;
   cursor: grab;

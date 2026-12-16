@@ -217,6 +217,20 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setClearColor(0xffffff, 0);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+// Phones: a second, transparent canvas above the text. Carousel images in the
+// near half of the ring (swinging toward the viewer) are drawn there, so they
+// pass in front of the scrolling text; the far half stays behind it.
+let frontRenderer = null;
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+  const frontCanvas = document.createElement('canvas');
+  frontCanvas.id = 'media-canvas-front';
+  canvas.after(frontCanvas);
+  frontRenderer = new THREE.WebGLRenderer({ canvas: frontCanvas, antialias: true, alpha: true });
+  frontRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  frontRenderer.setClearColor(0xffffff, 0);
+  frontRenderer.outputColorSpace = THREE.SRGBColorSpace;
+}
+
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
 camera.position.set(0, 0, 5.2);
@@ -235,7 +249,7 @@ const MAX_W = isMobileDevice ? 1.6 : 1.9;
 const MAX_H = isMobileDevice ? 1.6 : 1.9;
 // On phones, aim the camera this far above the carousel so it sits lower on
 // the screen, below the middle, instead of over the start of the text.
-const LOOK_Y_OFFSET = isMobileDevice ? 0.9 : 0.0;
+const LOOK_Y_OFFSET = isMobileDevice ? 1.3 : 0.0;
 
 /* ── enlarged gallery constants ── */
 
@@ -504,6 +518,7 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
+  if (frontRenderer) frontRenderer.setSize(w, h);
 }
 resize();
 window.addEventListener('resize', resize);
@@ -532,6 +547,9 @@ const CAM_Z_CLOSE = 3.6;
 /* ── lerp ── */
 
 const LERP = 0.1;
+// Images whose ring position is nearer than cos(angle) = FRONT_COS pass in
+// front of the text on phones (0.3 ~ within +-72 degrees of the front).
+const FRONT_COS = 0.3;
 
 /* ── animate ── */
 
@@ -642,7 +660,8 @@ function animate() {
       const bh = mesh.userData.baseH;
       const isHov = (i === hoveredIndex);
       const hovBump = isHov ? 1.12 : 1.0;
-      const opacity = isHov ? 1.0 : (0.3 + weight * 0.7);
+      // Far side of the ring fades well toward the white page.
+      const opacity = isHov ? 1.0 : (0.12 + Math.pow(weight, 1.4) * 0.88);
       const sf = (0.65 + weight * 0.4) * scaleBump * hovBump;
       const finalZ = isHov ? Math.max(tz, CENTER.z + RADIUS * 0.92 + 0.3) : tz;
 
@@ -670,7 +689,18 @@ function animate() {
     camera.lookAt(CENTER.x, CENTER.y + LOOK_Y_OFFSET, CENTER.z);
   }
 
-  renderer.render(scene, camera);
+  if (frontRenderer && !expanded) {
+    // Near half of the ring -> front canvas (over the text); rest -> back.
+    const frontZ = CENTER.z + RADIUS * 0.92 * FRONT_COS;
+    const wasVisible = planes.map((m) => m.visible);
+    planes.forEach((m, i) => { m.visible = wasVisible[i] && m.position.z <= frontZ; });
+    renderer.render(scene, camera);
+    planes.forEach((m, i) => { m.visible = wasVisible[i] && m.position.z > frontZ; });
+    frontRenderer.render(scene, camera);
+    planes.forEach((m, i) => { m.visible = wasVisible[i]; });
+  } else {
+    renderer.render(scene, camera);
+  }
 }
 
 animate();
