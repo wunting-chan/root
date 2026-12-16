@@ -221,8 +221,9 @@ export const projects = [
     subtitle:
       'Started with modeling a strange creature with polycephaly, a condition where an animal grew more than one head. This body of work was shown in various group exhibits in 2019 and 2022.',
     links: [],
+    // 08 and 09 are PNGs on R2; the rest are JPGs.
     media: Array.from({ length: 11 }, (_, i) =>
-      `${R2}projects/past-sculptures/images/${String(i).padStart(2, '0')}.jpg`
+      `${R2}projects/past-sculptures/images/${String(i).padStart(2, '0')}.${i === 8 || i === 9 ? 'png' : 'jpg'}`
     ),
     captions: [],
     sections: [],
@@ -267,7 +268,7 @@ export const projects = [
     sections: [
       section(
         '',
-        'For my summer 2026 Piso T\u00e9rmico art residency with Virreina in Bogot\u00e1, I made a website for Amor Real, a foundation in the Santa Fe district. I interviewed the foundation\u2019s founder, Diamantina Arco\u00edris, and designed an online exhibit, the Archivo de Cobijas, to show the cobijas (blankets) she has collected over the years from the people the foundation has helped.\n\n' +
+        'For my summer 2026 Piso T\u00e9rmico art residency with <a href="https://virreina.space/">Virreina</a> in Bogot\u00e1, I made a website for Amor Real, a foundation in the Santa Fe district. I interviewed the foundation\u2019s founder, <a href="https://princeclausfund.nl/awardees/diamantina-arcoiris">Diamantina Arco\u00edris</a>, and designed an online exhibit, the Archivo de Cobijas, to show the cobijas (blankets) she has collected over the years from the people the foundation has helped.\n\n' +
         'Diamantina used to run a homeless shelter at the foundation; today Amor Real offers showers and clothing to people living on the street. When people come in, they sometimes leave their cobijas behind. Diamantina cleans and restores them, and makes new garments from the collection. In our interview she spoke about the cultural importance of the cobijas, and how everybody had them in their homes growing up.\n\n' +
         'She has been photographing the collection for years. I asked her for the files, more than 700 images, and used them as 2D textures on the \u201cfabric\u201d meshes of the exhibit, so visitors can scroll down a corridor of hanging cobijas and click any one to see it up close.'
       ),

@@ -560,13 +560,13 @@ export class MonitorInteraction {
 
     if (child.href && child.href.toLowerCase().endsWith('.pdf')) {
       this._saveLabState(screenIdx);
-      const backUrl = encodeURIComponent('index.html?restore=1');
+      const backUrl = encodeURIComponent('/arts/3D/?restore=1');
       const pdfUrl = encodeURIComponent(child.href);
       const pdfTitle = encodeURIComponent(child.title);
       window.location.href = `pdf-viewer.html?url=${pdfUrl}&title=${pdfTitle}&back=${backUrl}`;
     } else if (child.href) {
       this._saveLabState(screenIdx);
-      history.replaceState({}, '', 'index.html?restore=1');
+      history.replaceState({}, '', '/arts/3D/?restore=1');
       window.location.href = child.href;
     } else {
       this._saveLabState(screenIdx);
@@ -597,7 +597,7 @@ export class MonitorInteraction {
         yaw: this.savedYaw,
         pitch: this.savedPitch,
       }));
-      history.replaceState({}, '', 'index.html?restore=1');
+      history.replaceState({}, '', '/arts/3D/?restore=1');
       window.location.href = project.directUrl;
       return;
     }

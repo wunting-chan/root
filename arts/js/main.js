@@ -14,8 +14,9 @@ const hint = document.getElementById('controls-hint');
 
 const isRestore = new URLSearchParams(window.location.search).get('restore') === '1';
 if (isRestore) {
-  if (!window.location.pathname.startsWith('/arts/')) {
-    history.replaceState({}, '', '/arts/' + window.location.search + window.location.hash);
+  // The lab lives at /arts/3D/ (the landing page at / reveals it in place).
+  if (window.location.pathname !== '/arts/3D/') {
+    history.replaceState({}, '', '/arts/3D/' + window.location.search + window.location.hash);
   }
   overlay.style.display = 'none';
 }
@@ -254,11 +255,16 @@ async function init() {
   let doorFallPhase = 'falling';
   let dropinTime = 0;
 
+  // Walkable area. On +X it reaches the drop-in point (x = 7.0), 0.75 m past
+  // the end of the main table (TABLE_X_MAX = 6.25 in Classroom.js), so visitors
+  // can walk around the table's end. Not further: the skeleton stands in the
+  // back corner at x ≈ 7.7 (back wall at x = 8.5).
+  const WALK_MAX_X = roomWidth / 2 + 0.5;
   const controls = new NavigationControls(camera, canvas, {
     minZ: -roomDepth / 2,
     maxZ: roomDepth / 2 + 1,
     minX: -roomWidth / 2 + 0.5,
-    maxX: roomWidth / 2 - 0.3,
+    maxX: WALK_MAX_X,
     minY: 0.5,
     maxY: 2.8,
     initialYaw,
@@ -347,7 +353,7 @@ async function init() {
       yaw: controls.yaw,
       pitch: controls.pitch,
     }));
-    const backUrl = encodeURIComponent('index.html?restore=1');
+    const backUrl = encodeURIComponent('/arts/3D/?restore=1');
     const cvUrl = encodeURIComponent('https://pub-c13cdb673b934fa282c9bb3c6f22046e.r2.dev/projects/CV/ting-CV-all.pdf');
     window.location.href = `pdf-viewer.html?url=${cvUrl}&title=CV&back=${backUrl}`;
   });
@@ -428,7 +434,7 @@ async function init() {
         x: camera.position.x, y: camera.position.y, z: camera.position.z,
         yaw: controls.yaw, pitch: controls.pitch,
       }));
-      history.replaceState({}, '', 'index.html?restore=1');
+      history.replaceState({}, '', '/arts/3D/?restore=1');
       window.location.href = 'https://github.com/FifthEpoch';
     }
   };
@@ -795,7 +801,7 @@ async function init() {
         controls.minZ = -roomDepth / 2;
         controls.maxZ = roomDepth / 2 + 1;
         controls.minX = -roomWidth / 2 + 0.5;
-        controls.maxX = roomWidth / 2 - 0.3;
+        controls.maxX = WALK_MAX_X;
       }
 
       // Trigger fall once player steps just past the door threshold
@@ -897,8 +903,9 @@ async function init() {
       enterBtn.addEventListener('click', resolve, { once: true });
     });
 
-    // Keep the original in-page transition and user gesture while giving the lab its own URL.
-    if (window.location.pathname !== '/arts/') history.replaceState({}, '', '/arts/');
+    // Keep the in-page transition and user gesture while giving the lab its own URL:
+    // the landing page lives at ting.directory/, the lab at /arts/3D/.
+    if (window.location.pathname !== '/arts/3D/') history.replaceState({}, '', '/arts/3D/');
 
     // The "Enter My Lab" tap is a user gesture — request gyroscope permission now
     if (isMobile && gyroToggle) {

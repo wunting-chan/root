@@ -22,15 +22,22 @@
     <div class="landing-vignette"></div>
     <div class="landing-content">
       <p class="landing-bio">Wun Ting Chan is a NYC-based computer scientist and artist from Hong Kong. Discover my body of work by exploring this digital playground.</p>
-      <button id="enter-btn" class="loading" disabled>
-        <span class="btn-spinner"></span>
-        <span class="btn-text">Enter</span>
-      </button>
-      <nav class="landing-alt" aria-label="Alternative text and academic work">
-        <a href="/arts/text/">Text version / About &amp; Press</a>
-        <a href="/arts/text/press/">Press</a>
-        <a href="/research/">Academic research</a>
-      </nav>
+      <div class="landing-paths">
+        <section class="landing-path" aria-labelledby="path-art">
+          <h2 class="path-label" id="path-art">Art portfolio</h2>
+          <button id="enter-btn" class="loading path-btn" disabled>
+            <span class="btn-spinner"></span>
+            <span class="btn-text">Enter</span>
+          </button>
+          <a class="path-sub" href="/arts/text/">or browse the text version</a>
+        </section>
+        <div class="path-divider" aria-hidden="true"></div>
+        <section class="landing-path" aria-labelledby="path-research">
+          <h2 class="path-label" id="path-research">Academic research</h2>
+          <a class="path-btn" href="/research/">View</a>
+          <a class="path-sub" href="/research/ting-CV.pdf">CV</a>
+        </section>
+      </div>
     </div>
   </div>
   <canvas id="scene-canvas"></canvas>

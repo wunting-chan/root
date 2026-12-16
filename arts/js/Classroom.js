@@ -14,8 +14,11 @@ const TABLE_HEIGHT = 0.75;
 const TABLE_DEPTH = 1.15;
 // The main table runs along X. Its +X end (toward the visitor's drop-in point
 // at x = 7) was extended to seat a sixth PC, so it is no longer centered on 0.
+// The sixth PC's mouse reaches x ≈ 6.02, so the top runs a little past that.
+// Keep a walkway between this end and the walkable limit (WALK_MAX_X = 7.0 in
+// main.js; back wall at x = 8.5).
 const TABLE_X_MIN = -4.5;
-const TABLE_X_MAX = 5.75;
+const TABLE_X_MAX = 6.25;
 const TABLE_LENGTH = TABLE_X_MAX - TABLE_X_MIN;
 const TABLE_CENTER_X = (TABLE_X_MIN + TABLE_X_MAX) / 2;
 

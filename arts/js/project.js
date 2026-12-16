@@ -36,7 +36,7 @@ titleEl.textContent = activeProject.title;
 subtitleEl.textContent = activeProject.subtitle || '';
 subtitleEl.style.display = activeProject.subtitle ? '' : 'none';
 
-backLink.href = 'index.html?restore=1';
+backLink.href = '/arts/3D/?restore=1';
 backLink.textContent = '\u2190 back to computer lab';
 
 for (const item of activeProject.links || []) {
@@ -49,7 +49,7 @@ for (const item of activeProject.links || []) {
   } else {
     a.href = item.url;
     a.addEventListener('click', () => {
-      history.replaceState({}, '', 'index.html?restore=1');
+      history.replaceState({}, '', '/arts/3D/?restore=1');
     });
   }
   a.textContent = item.text;
@@ -84,7 +84,7 @@ if (isCollectionList) {
     } else if (child.href) {
       a.href = child.href;
       a.addEventListener('click', () => {
-        history.replaceState({}, '', 'index.html?restore=1');
+        history.replaceState({}, '', '/arts/3D/?restore=1');
       });
     } else {
       a.href = `project.html?id=${projectId}&child=${index}`;
