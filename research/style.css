@@ -6,9 +6,10 @@
   --fg: #e8e8e8;
   --muted: #ababab;
   --rule: #414141;
-  /* Agentic Learning AI Lab blue (#3C81F7, from the lab's logo) */
-  --accent: #3c81f7;
-  --accent-hover: #6ea2ff;
+  /* Main accent colour. (Previously the Agentic Learning AI Lab blue, #3C81F7.) */
+  --accent: #d0ff00;
+  --accent-hover: #e6ff73;
+  --accent-ink: #131313;   /* text on top of the accent */
   --link: var(--accent);
   --visited: var(--accent);
   --badge-bg: #26272b;
@@ -69,13 +70,26 @@ a.thumb:hover { border-color: var(--accent); transform: translateY(-1px); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb img.contain { object-fit: contain; background: #000; }
 .thumb--type {
-  display: grid; place-items: center; text-decoration: none; color: #fff;
-  background: linear-gradient(135deg, #3c81f7 0%, #1f4fb8 60%, #132f6e 100%);
+  display: grid; place-items: center; text-decoration: none; color: var(--accent);
+  /* Neon yellow fading out on a slight angle, so the tiles sit back on the page. */
+  background: linear-gradient(165deg, rgba(208, 255, 0, .42) 0%, rgba(208, 255, 0, .16) 55%, rgba(208, 255, 0, .03) 100%);
+  border-color: rgba(208, 255, 0, .28);
   font-weight: 700; font-size: 1rem; letter-spacing: .01em; text-align: center; padding: .4rem;
 }
-a.thumb--type:visited { color: #fff; }
+a.thumb--type:visited, a.thumb--type:hover { color: var(--accent); }
 @media (max-width: 520px) {
   .pubs > li { grid-template-columns: 76px minmax(0, 1fr); gap: .8rem; }
   .thumb { width: 76px; }
   .thumb--type { font-size: .78rem; }
+}
+
+/* Profile photo beside the name */
+.profile { display: flex; align-items: center; gap: 1.4rem; }
+.avatar {
+  width: 112px; height: 112px; flex: none; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--accent); background: #000;
+}
+@media (max-width: 520px) {
+  .profile { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .avatar { width: 96px; height: 96px; }
 }
