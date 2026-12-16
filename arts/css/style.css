@@ -505,7 +505,7 @@ kbd {
 }
 
 .intro-text a {
-  color: #fff;
+  color: #9DD282;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -532,9 +532,14 @@ kbd {
 }
 
 .bio-body a {
-  color: #fff;
+  color: #9DD282;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.intro-text a:hover,
+.bio-body a:hover {
+  color: #c3ebb0;
 }
 
 /* Show the instructions for this device only (set by main.js). */
