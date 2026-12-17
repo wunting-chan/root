@@ -166,6 +166,7 @@ function layout({ title, desc, path, bodyHtml, ogImage, imageToggle }) {
   <meta property="og:url" content="${escAttrUrl(canonical)}">${og}
   <meta name="twitter:card" content="${ogImage ? 'summary_large_image' : 'summary'}">
   <link rel="stylesheet" href="/arts/text/text.css">${preScript}${appScript}
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1834af1e18f64487836634d4cad44724"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
